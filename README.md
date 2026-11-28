@@ -16,3 +16,16 @@ index.html, css/style.css, js/ (storage, gst-calculator, setup, customers, produ
 
 ## India compliance (offline helpers)
 The app cannot talk to the GST portals. It checks GSTIN checksums, flags e-way bill (inter-state goods over Rs 50,000; intra-state limits vary by state), e-invoice (turnover setting) and HSN-digit rules, and exports e-way bill Part A bulk JSON and IRP e-invoice JSON from the Sales Register (EWB / e-Inv buttons). Upload on the portal, then paste IRN, Ack no. and e-way bill no. into the invoice (Edit) so they print on the PDF. Portal schemas change (GSTN advisory effective 1 Aug 2026): validate on the portal's offline tool first. Rules summarised from public guides, not legal advice.
+
+## Builds and deployment (GitHub Actions, in .github/workflows)
+| File | Output | Trigger |
+|---|---|---|
+| deploy-web.yml | Website on GitHub Pages (also installable/offline) | push to `main` (enable Pages > Source: GitHub Actions) |
+| build-windows.yml | Windows installer + portable .exe (Electron) | tag `v*` or manual run |
+| build-android.yml | Debug .apk; signed release .apk if secrets set | tag `v*` or manual run |
+| build-ios.yml | Simulator .app; signed .ipa if secrets set | tag `v*` or manual run |
+Release: `git tag v1.0.0 && git push --tags`. Downloads appear under the run's Artifacts (exe/apk also on the Release page).
+Android secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEY_ALIAS, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_PASSWORD.
+iOS secrets (paid Apple Developer account): IOS_CERT_P12_BASE64, IOS_CERT_PASSWORD, IOS_PROFILE_BASE64, IOS_PROFILE_NAME, IOS_TEAM_ID.
+Local: `npm install`, `npm run electron` (desktop test), `npm run dist:win`.
+Known gap: PDF Download/Print use browser features; in the Android/iOS apps they need Capacitor Filesystem/Share plugins before they work.
