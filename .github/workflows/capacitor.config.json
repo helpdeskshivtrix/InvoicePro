@@ -1,0 +1,10 @@
+{
+  "appId": "com.shivtrix.invoicepro",
+  "appName": "InvoicePro ShivTrix",
+  "webDir": "www",
+  "plugins": {
+    "Filesystem": {
+      "androidDisplayName": "InvoicePro Documents"
+    }
+  }
+}
