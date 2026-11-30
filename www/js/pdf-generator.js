@@ -71,8 +71,7 @@ function buildInvoicePdfDoc(inv){
 
   const cw=[9,71,22,25,24,12,27],xs=[10];cw.forEach((w,i)=>xs.push(xs[i]+w));
   const tx=(lab,rate,amt)=>['',{content:lab,styles:{fontStyle:'bolditalic',halign:'right'}},'','',{content:String(rate),styles:{halign:'right'}},{content:'%',styles:{halign:'left'}},{content:n2(amt),styles:{fontStyle:'bold',halign:'right'}}];
-  const B=[];inv.items.forEach((x,i)=>B.push([i+1,{content:x.name+(x.desc?'
-'+x.desc:''),styles:{fontStyle:'bold',fontSize:9.5}},x.hsn,{content:x.qty+' '+x.unit,styles:{fontStyle:'bold',halign:'right',fontSize:9.5}},{content:n2(x.rate),styles:{halign:'right'}},x.unit,{content:n2(+x.qty*+x.rate),styles:{fontStyle:'bold',halign:'right',fontSize:9.5}}]));
+  const B=[];inv.items.forEach((x,i)=>B.push([i+1,{content:x.name+(x.desc?'\n'+x.desc:''),styles:{fontStyle:'bold',fontSize:9.5}},x.hsn,{content:x.qty+' '+x.unit,styles:{fontStyle:'bold',halign:'right',fontSize:9.5}},{content:n2(x.rate),styles:{halign:'right'}},x.unit,{content:n2(+x.qty*+x.rate),styles:{fontStyle:'bold',halign:'right',fontSize:9.5}}]));
   B.push(['','','','','','',{content:'',styles:{minCellHeight:4}}]);
   if(T.disc>0)B.push(['',{content:'Less : Discount',styles:{fontStyle:'bolditalic',halign:'right'}},'','','','',{content:'(-)'+n2(T.disc),styles:{fontStyle:'bold',halign:'right'}}]);
   const g={};inv.items.forEach((x,k)=>{const r=+x.gst,e=g[r]=g[r]||{c:0,s:0,i:0};e.c+=L[k].c;e.s+=L[k].s;e.i+=L[k].ig});
@@ -81,8 +80,7 @@ function buildInvoicePdfDoc(inv){
   if(T.round)B.push(['',{content:'Round Off',styles:{fontStyle:'bolditalic',halign:'right'}},'','','','',{content:(T.round<0?'(-)':'')+n2(Math.abs(T.round)),styles:{fontStyle:'bold',halign:'right'}}]);
 
   // Slightly higher bottom margin so footer sits cleanly above page edge
-  d.autoTable({startY:105,theme:'plain',showHead:'everyPage',head:[['Sl
-No.','Description of Goods','HSN/SAC','Quantity','Rate','per','Amount']],body:B,margin:{left:10,right:10,top:14,bottom:18},tableWidth:190,
+  d.autoTable({startY:105,theme:'plain',showHead:'everyPage',head:[['Sl\nNo.','Description of Goods','HSN/SAC','Quantity','Rate','per','Amount']],body:B,margin:{left:10,right:10,top:14,bottom:18},tableWidth:190,
   styles:{font:'helvetica',fontSize:8.5,textColor:0,lineColor:0,cellPadding:{top:1,bottom:1,left:1.5,right:1.5},lineWidth:0,valign:'top'},headStyles:{halign:'center',valign:'middle',fontStyle:'normal',fillColor:255,lineWidth:.25,lineColor:0},
   columnStyles:{0:{cellWidth:9,halign:'center'},1:{cellWidth:71},2:{cellWidth:22},3:{cellWidth:25},4:{cellWidth:24},5:{cellWidth:12},6:{cellWidth:27}},
   didDrawCell:h=>{if(h.section==='body'){const k=h.cell;d.setDrawColor(0);d.setLineWidth(.25);ln(k.x,k.y,k.x,k.y+k.height);if(h.column.index===6)ln(k.x+k.width,k.y,k.x+k.width,k.y+k.height)}}});
@@ -103,11 +101,7 @@ No.','Description of Goods','HSN/SAC','Quantity','Rate','per','Amount']],body:B,
   const sm=k=>HR.reduce((a,e)=>a+e[k],0),bd=t=>({content:t,styles:{fontStyle:'bold',halign:'right'}});
   hb.push(intra?[bd('Total'),bd(n2(sm('tv'))),'',bd(n2(sm('c'))),'',bd(n2(sm('s'))),bd(n2(sm('c')+sm('s')))]:[bd('Total'),bd(n2(sm('tv'))),'',bd(n2(sm('i'))),bd(n2(sm('i')))]);
   d.autoTable({startY:y2,theme:'grid',margin:{left:10,right:10},tableWidth:190,styles:{fontSize:8.5,textColor:0,lineColor:0,lineWidth:.25,cellPadding:1.1,halign:'right'},headStyles:{fillColor:255,textColor:0,fontStyle:'normal',lineWidth:.25},
-  head:intra?[[hd('HSN/SAC',{rowSpan:2}),hd('Taxable
-Value',{rowSpan:2}),hd('Central Tax',{colSpan:2}),hd('State Tax',{colSpan:2}),hd('Total
-Tax Amount',{rowSpan:2})],[hd('Rate'),hd('Amount'),hd('Rate'),hd('Amount')]]:[[hd('HSN/SAC',{rowSpan:2}),hd('Taxable
-Value',{rowSpan:2}),hd('Integrated Tax',{colSpan:2}),hd('Total
-Tax Amount',{rowSpan:2})],[hd('Rate'),hd('Amount')]],
+  head:intra?[[hd('HSN/SAC',{rowSpan:2}),hd('Taxable\nValue',{rowSpan:2}),hd('Central Tax',{colSpan:2}),hd('State Tax',{colSpan:2}),hd('Total\nTax Amount',{rowSpan:2})],[hd('Rate'),hd('Amount'),hd('Rate'),hd('Amount')]]:[[hd('HSN/SAC',{rowSpan:2}),hd('Taxable\nValue',{rowSpan:2}),hd('Integrated Tax',{colSpan:2}),hd('Total\nTax Amount',{rowSpan:2})],[hd('Rate'),hd('Amount')]],
   body:hb,columnStyles:intra?{0:{cellWidth:50,halign:'left'},1:{cellWidth:30},2:{cellWidth:14},3:{cellWidth:28},4:{cellWidth:14},5:{cellWidth:28},6:{cellWidth:26}}:{0:{cellWidth:70,halign:'left'},1:{cellWidth:40},2:{cellWidth:20},3:{cellWidth:30},4:{cellWidth:30}}});
 
   y2=d.lastAutoTable.finalY;d.rect(10,y2,190,9.5);fs(8.5);d.text('Tax Amount (in words)  :',11.5,y2+5.8);const lw=d.getTextWidth('Tax Amount (in words)  :');fs(10,'bold');d.text(words(tt),11.5+lw+3,y2+6.0);y2+=9.5;
