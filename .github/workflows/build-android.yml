@@ -78,6 +78,9 @@ jobs:
         run: |
           cd android && chmod +x gradlew
           ./gradlew assembleRelease --no-daemon || ./gradlew assembleRelease --no-daemon --refresh-dependencies
+      - name: Install Android build-tools 29.0.3 for zipalign
+        if: env.HAS_KEY == 'true'
+        run: yes | sdkmanager --licenses >/dev/null && sdkmanager "build-tools;29.0.3"
       - name: Sign release APK
         if: env.HAS_KEY == 'true'
         id: sign
