@@ -1,5 +1,3 @@
-/* Client Gmail Authorization Gate for InvoicePro ShivTrix
-   Pointed to https://invoicepro.helpdesk-shivtrix-co-in.workers.dev/api/auth */
 const AUTH_ENDPOINT = "https://invoicepro.helpdesk-shivtrix-co-in.workers.dev/api/auth";
 const AUTH_KEY = "shivtrix-auth-v1";
 window.__invoiceProUnlocked = false;

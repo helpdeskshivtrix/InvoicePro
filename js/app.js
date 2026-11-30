@@ -4,6 +4,7 @@ const navKey={'Dashboard':'Alt+D','Create Invoice':'Alt+V','Sales Register':'Alt
 let view='Dashboard',cur=null;
 function go(v){view=v;if(v==='Create Invoice'&&!cur)cur=newInv();draw()}
 function draw(){
+  if(typeof isAuthConfigured==='function'&&isAuthConfigured()&&!window.__invoiceProUnlocked){if(typeof initInvoiceProWithAuth==='function')initInvoiceProWithAuth();return;}
   const A=$('#app');
   if(!db.company){A.innerHTML=wizard();return}
   const logoSrc=db.company.logo||'assets/logo.png';
@@ -89,7 +90,7 @@ function saveAllSettings(){
     }
   };
   db.company.upi=$('#s_upi').value.trim();
-  if(save()){alert('Settings saved!');draw();}
+  if(save()){alert('Settings saved!');if(typeof initInvoiceProWithAuth==='function')initInvoiceProWithAuth();else draw();}
 }
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 draw();
