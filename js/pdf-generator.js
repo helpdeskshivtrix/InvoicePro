@@ -19,12 +19,8 @@ async function saveOrOpenPdfNative(doc, filename, mode){
     const base64 = dataUri.split(',')[1];
     if(FS){
       if(mode==='save'){
-        try{
-          await FS.mkdir({path:'InvoicePro',directory:'DOCUMENTS',recursive:true});
-        }catch(e){}
-        try{
-          await FS.writeFile({path:'InvoicePro/'+filename,data:base64,directory:'DOCUMENTS'});
-        }catch(e){}
+        try{ await FS.mkdir({path:'InvoicePro',directory:'DOCUMENTS',recursive:true}); }catch(e){}
+        try{ await FS.writeFile({path:'InvoicePro/'+filename,data:base64,directory:'DOCUMENTS'}); }catch(e){}
       }
       const cacheRes = await FS.writeFile({path:filename,data:base64,directory:'CACHE'});
       if(Share && cacheRes && cacheRes.uri){
@@ -39,7 +35,6 @@ async function saveOrOpenPdfNative(doc, filename, mode){
     }
     doc.save(filename);
   }catch(err){
-    console.warn('Native PDF handler fallback:', err);
     try{
       const blob = doc.output('blob');
       const file = new File([blob], filename, {type:'application/pdf'});
@@ -86,7 +81,7 @@ No.','Description of Goods','HSN/SAC','Quantity','Rate','per','Amount']],body:B,
   columnStyles:{0:{cellWidth:9,halign:'center'},1:{cellWidth:71},2:{cellWidth:22},3:{cellWidth:25},4:{cellWidth:24},5:{cellWidth:12},6:{cellWidth:27}},
   didDrawCell:h=>{if(h.section==='body'){const k=h.cell;d.setDrawColor(0);d.setLineWidth(.25);ln(k.x,k.y,k.x,k.y+k.height);if(h.column.index===6)ln(k.x+k.width,k.y,k.x+k.width,k.y+k.height)}}});
   const HS={};inv.items.forEach((x,k)=>{const key=(x.hsn||'')+'|'+x.gst,e=HS[key]=HS[key]||{h:x.hsn||'',r:+x.gst,tv:0,c:0,s:0,i:0};e.tv+=L[k].tv;e.c+=L[k].c;e.s+=L[k].s;e.i+=L[k].ig});const HR=Object.values(HS);
-  const FH=8+14+(15+5.2*(HR.length+1))+10+44+12;let yy=d.lastAutoTable.finalY,ye;
+  const FH=8+14+(15+5.2*(HR.length+1))+10+46+12;let yy=d.lastAutoTable.finalY,ye;
   if(yy+FH>287){ln(10,yy,200,yy);d.addPage();yy=15;ye=15}else ye=Math.max(yy,287-FH);
   d.setLineWidth(.25);xs.forEach(x=>ln(x,yy,x,ye));
   d.rect(10,ye,190,8);xs.slice(1,-1).forEach(x=>ln(x,ye,x,ye+8));fs(9);d.text('Total',xs[2]-1.5,ye+5.4,{align:'right'});
@@ -106,53 +101,53 @@ Tax Amount',{rowSpan:2})],[hd('Rate'),hd('Amount')]],
   body:hb,columnStyles:intra?{0:{cellWidth:50,halign:'left'},1:{cellWidth:30},2:{cellWidth:14},3:{cellWidth:28},4:{cellWidth:14},5:{cellWidth:28},6:{cellWidth:26}}:{0:{cellWidth:70,halign:'left'},1:{cellWidth:40},2:{cellWidth:20},3:{cellWidth:30},4:{cellWidth:30}}});
   y2=d.lastAutoTable.finalY;d.rect(10,y2,190,10);fs(8.5);d.text('Tax Amount (in words)  :',11.5,y2+6);const lw=d.getTextWidth('Tax Amount (in words)  :');fs(10,'bold');d.text(words(tt),11.5+lw+3,y2+6.2);y2+=10;
 
-  const boxH=44;
+  // Footer box (46mm): Left box (x=10..110) has Bank+UPI at top (y2+3.8..y2+19.5) and Declaration below divider (y2+24.2..y2+43)
+  const boxH=46;
   d.rect(10,y2,190,boxH);
   d.rect(110,y2,90,boxH);
-  ln(10,y2+25.5,110,y2+25.5);
+  ln(10,y2+20.5,110,y2+20.5);
 
-  fs(8,'bold');d.text("Company's Bank Details & UPI",11.5,y2+4.2);
-  fs(7.8);
-  d.text(d.splitTextToSize('A/c Holder : '+(co.acn||'-')+'   |   Bank : '+(co.bank||'-'),95).slice(0,1),11.5,y2+9.0);
-  d.text(d.splitTextToSize('A/c No. : '+(co.acc||'-')+'   |   IFSC : '+(co.ifsc||'-'),95).slice(0,1),11.5,y2+13.8);
-  fs(8,'bold');
-  d.text(d.splitTextToSize('UPI ID : '+(co.upi||'Not configured'),95).slice(0,1),11.5,y2+18.8);
+  fs(7.8,'bold');d.text("Company's Bank Details",11.5,y2+3.8);
+  fs(7.4);
+  d.text(d.splitTextToSize('A/c Holder : '+(co.acn||'-')+'   Bank : '+(co.bank||'-'),96).slice(0,1),11.5,y2+8.0);
+  d.text(d.splitTextToSize('A/c No. : '+(co.acc||'-')+'   IFSC : '+(co.ifsc||'-'),96).slice(0,1),11.5,y2+12.2);
+  fs(7.6,'bold');
+  d.text(d.splitTextToSize('UPI : '+(co.upi||'Not set'),96).slice(0,1),11.5,y2+16.8);
+
+  fs(7.8,'bold');d.text('Declaration',11.5,y2+24.6);
+  ln(11.5,y2+25.3,11.5+d.getTextWidth('Declaration'),y2+25.3);
   fs(7.2);
-  if(co.upi)d.text('UPI Ref : '+(inv.id||'Invoice')+'  |  Payable : INR '+n2(T.grand),11.5,y2+23.3);
+  d.text(d.splitTextToSize('We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.',96).slice(0,3),11.5,y2+29.2);
 
-  fs(8,'bold');d.text('Declaration',11.5,y2+29.5);
-  ln(11.5,y2+30.3,11.5+d.getTextWidth('Declaration'),y2+30.3);
-  fs(7.3);
-  d.text(d.splitTextToSize('We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.',95).slice(0,3),11.5,y2+34.2);
-
+  // Right box (x=110..200): QR placed cleanly on the LEFT (x=113..136, center=124.5), Signature block on RIGHT (x=141..198.5)
   const payQr=qrDataUrl(upiPayLink(inv),240);
   if(payQr){
-    fs(6.8,'bold');
-    d.text('SCAN TO PAY (UPI)',126,y2+5.0,{align:'center'});
-    d.addImage(payQr,'PNG',113,y2+6.5,26,26);
-    fs(6.5);
-    d.text('INR '+n2(T.grand),126,y2+35.5,{align:'center'});
+    fs(6.5,'bold');
+    d.text('SCAN TO PAY',124.5,y2+4.5,{align:'center'});
+    d.addImage(payQr,'PNG',113.5,y2+6.0,22,22);
+    fs(6.2);
+    d.text('INR '+n2(T.grand),124.5,y2+31.0,{align:'center'});
     if(co.upi){
-      const upiShort=co.upi.length>22?co.upi.slice(0,20)+'..':co.upi;
-      d.text(upiShort,126,y2+39.0,{align:'center'});
+      const upiShort=co.upi.length>20?co.upi.slice(0,18)+'..':co.upi;
+      d.text(upiShort,124.5,y2+34.5,{align:'center'});
     }
-    d.setDrawColor(210);
-    ln(142,y2+3,142,y2+boxH-3);
+    d.setDrawColor(215);
+    ln(138.5,y2+2.5,138.5,y2+boxH-2.5);
     d.setDrawColor(0);
   }
 
-  const sigLeft = payQr ? 144.5 : 112;
+  const sigLeft = payQr ? 141 : 112;
   const sigWidth = 198.5 - sigLeft;
   fs(8.5,'bold');
-  d.text(d.splitTextToSize('for '+co.name, sigWidth).slice(0,2),198.5,y2+5.5,{align:'right'});
+  d.text(d.splitTextToSize('for '+co.name, sigWidth).slice(0,2),198.5,y2+5.2,{align:'right'});
   fs(6.8);
   if(db.set.terms){
-    d.text(d.splitTextToSize('Terms: '+db.set.terms, sigWidth).slice(0,3),sigLeft,y2+15.5);
+    d.text(d.splitTextToSize('Terms: '+db.set.terms, sigWidth).slice(0,3),sigLeft,y2+15.0);
   }
   fs(8.2,'bold');
-  d.text('Authorised Signatory',198.5,y2+40.5,{align:'right'});
+  d.text('Authorised Signatory',198.5,y2+42.5,{align:'right'});
 
-  fs(9);d.text('This is a Computer Generated Invoice',105,y2+49,{align:'center'});fs(7.5);if(db.set.footer)d.text(db.set.footer,105,y2+53,{align:'center'});
+  fs(9);d.text('This is a Computer Generated Invoice',105,y2+51,{align:'center'});fs(7.5);if(db.set.footer)d.text(db.set.footer,105,y2+55,{align:'center'});
   const np=d.getNumberOfPages();for(let p=1;p<=np;p++){d.setPage(p);fs(7.5);d.text('Page '+p+' of '+np,200,293,{align:'right'})}
   return d;
 }

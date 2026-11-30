@@ -1,5 +1,3 @@
-import { getAssetFromKV } from "@cloudflare/kv-asset-handler";
-
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -43,26 +41,14 @@ async function handleAuth(request, env) {
 }
 
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/auth") {
       return handleAuth(request, env);
     }
-    try {
-      return await getAssetFromKV(
-        { request, waitUntil: p => ctx.waitUntil(p) },
-        {
-          mapRequestToAsset: req => {
-            const u = new URL(req.url);
-            if (!u.pathname.includes(".")) {
-              u.pathname = "/index.html";
-            }
-            return new Request(u.toString(), req);
-          }
-        }
-      );
-    } catch (e) {
-      return new Response("InvoicePro ShivTrix — Not Found", { status: 404 });
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
     }
+    return new Response("InvoicePro ShivTrix Worker active", { status: 200 });
   }
 };

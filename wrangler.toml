@@ -2,8 +2,6 @@ name = "invoicepro"
 main = "worker.js"
 compatibility_date = "2026-11-30"
 
-[site]
-bucket = "./www"
-
-# Set ALLOWED_EMAILS in Cloudflare Dashboard -> Workers & Pages -> invoicepro -> Settings -> Variables and Secrets
-# Example: "client1@gmail.com, client2@gmail.com, yourmail@gmail.com"
+[assets]
+directory = "./www"
+not_found_handling = "single-page-application"

@@ -1,26 +1,22 @@
 {
   "name": "invoicepro-shivtrix",
-  "version": "1.3.0",
-  "description": "InvoicePro ShivTrix — GST invoicing, cloud sync and business management",
+  "version": "1.2.1",
+  "description": "InvoicePro ShivTrix \u2014 GST invoicing and business management",
   "author": "ShivTrix Enterprises",
   "main": "electron/main.js",
   "private": true,
-  "dependencies": {
-    "@capacitor/core": "^6.2.0",
-    "@capacitor/filesystem": "^6.0.2",
-    "@capacitor/share": "^6.0.3"
-  },
-  "devDependencies": {
-    "@capacitor/android": "^6.2.0",
-    "@capacitor/cli": "^6.2.0",
-    "@capacitor/ios": "^6.2.0",
-    "electron": "^33.0.0",
-    "electron-builder": "^25.1.8"
-  },
   "scripts": {
     "prepare:www": "node scripts/prepare.js",
     "electron": "npm run prepare:www && electron .",
     "dist:win": "npm run prepare:www && electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/ios": "^6.2.0",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
   },
   "build": {
     "appId": "com.shivtrix.invoicepro",
