@@ -5,3 +5,6 @@ compatibility_date = "2026-11-30"
 [assets]
 directory = "./www"
 not_found_handling = "single-page-application"
+
+[vars]
+ALLOWED_EMAILS = "Test@shivtrix.ai,helpdesk.shivtrix.co.in@gmail.com,abc@gmail.com,123@gmail.com"
