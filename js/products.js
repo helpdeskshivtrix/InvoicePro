@@ -1,1 +1,0 @@
-const prods=()=>listPage('Products','products',[{k:'name',l:'Name'},{k:'hsn',l:'HSN/SAC'},{k:'price',l:'Selling price',t:'number'},{k:'unit',l:'Unit'},{k:'gst',l:'GST %',t:'number'},{k:'cat',l:'Category'}]);
