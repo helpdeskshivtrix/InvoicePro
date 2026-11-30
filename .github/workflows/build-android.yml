@@ -37,9 +37,7 @@ jobs:
           for gf in glob.glob("android/**/build.gradle", recursive=True) + glob.glob("android/**/settings.gradle", recursive=True):
               txt = open(gf).read()
               if "mavenCentral()" not in txt and "repositories {" in txt:
-                  txt = txt.replace("repositories {", "repositories {
-        google()
-        mavenCentral()")
+                  txt = txt.replace("repositories {", "repositories {\n        google()\n        mavenCentral()")
               open(gf, "w").write(txt)
           p = "android/app/src/main/AndroidManifest.xml"
           s = open(p).read()
@@ -54,7 +52,7 @@ jobs:
           if [[ "$VERSION" == "$GITHUB_REF_NAME" || -z "$VERSION" ]]; then VERSION="${{ github.run_number }}"; fi
           CODE="${{ github.run_number }}"
           sed -i "s/versionCode [0-9]*/versionCode ${CODE}/" android/app/build.gradle
-          sed -E -i "s/versionName ['"][^'"]*['"]/versionName "1.3.${CODE}"/" android/app/build.gradle
+          sed -E -i "s/versionName [\'\"][^\'\"]*[\'\"]/versionName \"1.3.${CODE}\"/" android/app/build.gradle
       - name: Build debug APK (for testing only)
         if: env.HAS_KEY != 'true'
         run: |
