@@ -1,4 +1,4 @@
-{"name":"shivtrix-gst-billing","version":"1.0.0","description":"ShivTrix GST Billing","author":"ShivTrix Enterprises","main":"electron/main.js","private":true,
+{"name":"invoicepro-shivtrix","version":"1.2.0","description":"InvoicePro ShivTrix — GST invoicing and business management","author":"ShivTrix Enterprises","main":"electron/main.js","private":true,
 "scripts":{"prepare:www":"node scripts/prepare.js","electron":"npm run prepare:www && electron .","dist:win":"npm run prepare:www && electron-builder --win"},
 "devDependencies":{"@capacitor/android":"^6.2.0","@capacitor/cli":"^6.2.0","@capacitor/core":"^6.2.0","@capacitor/ios":"^6.2.0","electron":"^33.0.0","electron-builder":"^25.1.8"},
-"build":{"appId":"com.shivtrix.gstbilling","productName":"ShivTrix GST Billing","files":["electron/**","www/**","package.json"],"directories":{"output":"dist"},"win":{"target":["nsis","portable"]},"nsis":{"oneClick":false,"allowToChangeInstallationDirectory":true}}}
+"build":{"appId":"com.shivtrix.invoicepro","productName":"InvoicePro ShivTrix","files":["electron/**","www/**","package.json"],"directories":{"output":"dist"},"win":{"target":["nsis","portable"]},"nsis":{"oneClick":false,"allowToChangeInstallationDirectory":true}}}
