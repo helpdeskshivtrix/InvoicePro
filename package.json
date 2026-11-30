@@ -1,7 +1,7 @@
 {
   "name": "invoicepro-shivtrix",
-  "version": "1.2.0",
-  "description": "InvoicePro ShivTrix — GST invoicing and business management",
+  "version": "1.2.1",
+  "description": "InvoicePro ShivTrix \u2014 GST invoicing and business management",
   "author": "ShivTrix Enterprises",
   "main": "electron/main.js",
   "private": true,
@@ -31,13 +31,25 @@
     },
     "win": {
       "target": [
-        "nsis",
-        "portable"
-      ]
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "InvoicePro-ShivTrix-Setup-${version}-${arch}.${ext}",
+      "publisherName": "ShivTrix Enterprises"
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
-    }
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "asar": true
   }
 }
