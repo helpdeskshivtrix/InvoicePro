@@ -6,5 +6,11 @@ compatibility_date = "2026-11-30"
 directory = "./www"
 not_found_handling = "single-page-application"
 
-[vars]
-ALLOWED_EMAILS = "Test@shivtrix.ai,helpdesk.shivtrix.co.in@gmail.com,abc@gmail.com,123@gmail.com"
+# Bind your Cloudflare D1 database here (create via: npx wrangler d1 create invoicepro-db)
+[[d1_databases]]
+binding = "DB"
+database_name = "invoicepro-db"
+database_id = "9d7b5618-2b46-4b75-ac0f-c50ccaac1952"
+
+# Set your Super Admin Secret Key via Cloudflare Dashboard -> Worker -> Settings -> Variables & Secrets:
+# Name: SUPER_ADMIN_SECRET  |  Value: <your-strong-secret-key>

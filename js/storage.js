@@ -6,3 +6,14 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(db));return true}catch
 const $=s=>document.querySelector(s),inr=n=>'₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),r2=n=>Math.round((n+Number.EPSILON)*100)/100;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const stOpts=(v)=>Object.keys(ST).map(s=>`<option ${s==v?'selected':''}>${s}</option>`).join('');
+
+let __cfSyncTimer = null;
+const __origSave = save;
+window.save = function() {
+  const ok = __origSave();
+  if (ok && typeof syncClientDbToCloudflare === 'function') {
+    clearTimeout(__cfSyncTimer);
+    __cfSyncTimer = setTimeout(() => syncClientDbToCloudflare(true), 2500);
+  }
+  return ok;
+};

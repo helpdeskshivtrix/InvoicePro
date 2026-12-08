@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InvoicePro Super Admin — ShivTrix Enterprises</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .sa-wrap { max-width: 1080px; margin: 24px auto; padding: 0 14px; }
+    .sa-top { display:flex; justify-content:space-between; align-items:center; gap:10px; background:#071a3b; color:#fff; padding:14px 18px; border-radius:14px; margin-bottom:14px; flex-wrap:wrap; }
+    .sa-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:10px; }
+    .pill-trial { background:#fff5d8; color:#946400; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+    .pill-paid { background:#dcf7e9; color:#137447; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+    .pill-exp { background:#ffe4e6; color:#be123c; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+  </style>
+</head>
+<body>
+  <div class="sa-wrap">
+    <div class="sa-top">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="assets/logo.png" alt="Logo" style="width:40px; height:40px; border-radius:8px; object-fit:contain;" />
+        <div>
+          <strong style="font-size:16px; display:block;">InvoicePro Super Admin Console</strong>
+          <small style="color:#93c5fd;">ShivTrix Enterprises &bull; Cloudflare D1 Client &amp; License Manager</small>
+        </div>
+      </div>
+      <div>
+        <a href="index.html" class="tag" style="text-decoration:none; margin-right:6px;">Open Client App &rarr;</a>
+        <button id="saLogoutBtn" class="d sm" style="display:none;" type="button">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- Login Card -->
+    <div id="saLoginCard" class="card" style="max-width:420px; margin:8vh auto; text-align:center;">
+      <img src="assets/logo.png" alt="Logo" style="width:64px; height:64px; margin-bottom:8px;" />
+      <h2>Super Admin Sign-In</h2>
+      <p class="subtle">Enter your Cloudflare Worker <code>SUPER_ADMIN_SECRET</code> to create and manage client accounts.</p>
+      <input id="saSecretInput" type="password" placeholder="Super Admin Secret Key" style="margin:12px 0;" />
+      <button id="saLoginBtn" type="button" style="width:100%;">Unlock Super Admin</button>
+      <div id="saLoginErr" class="notice" style="display:none; margin-top:10px; background:#fff1f2; border-color:#fecdd3; color:#be123c;"></div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="saDashView" style="display:none;">
+      <div class="card">
+        <div class="page-head" style="margin-bottom:8px;">
+          <div>
+            <h3 style="margin:0;">Create / Update Client Account</h3>
+            <div class="subtle">The Business Name entered below automatically replaces "Citrix" in the client's Dashboard &amp; Sidebar.</div>
+          </div>
+        </div>
+        <div class="sa-grid">
+          <div><label>Client Username / Login ID *</label><input id="cUser" type="text" placeholder="e.g. sharma_traders" /></div>
+          <div><label>Password * (min 6 chars)</label><input id="cPass" type="text" placeholder="Leave blank when editing to keep" /></div>
+          <div><label>Client Business Name * (Dashboard Title)</label><input id="cBiz" type="text" placeholder="e.g. Sharma Hardware &amp; Co." /></div>
+          <div><label>Owner / Contact Name</label><input id="cOwner" type="text" placeholder="Rajesh Sharma" /></div>
+          <div><label>Email</label><input id="cEmail" type="email" placeholder="client@gmail.com" /></div>
+          <div><label>Mobile / WhatsApp</label><input id="cPhone" type="text" placeholder="+91 9876543210" /></div>
+          <div>
+            <label>License Plan</label>
+            <select id="cPlan">
+              <option value="TRIAL">7-Day Free Trial (Auto-locks after 7 days)</option>
+              <option value="PAID">Paid Version (365 Days / 1 Year)</option>
+              <option value="PAID_LIFETIME">Paid Version (Lifetime License)</option>
+            </select>
+          </div>
+          <div><label>Validity Days</label><input id="cDays" type="number" value="7" min="1" max="36500" /></div>
+        </div>
+        <div class="row">
+          <button id="saSaveClientBtn" type="button">+ Create / Save Client Account</button>
+          <button id="saRefreshBtn" class="s" type="button">Refresh List</button>
+        </div>
+        <div id="saFormMsg" class="notice" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <div class="page-head">
+          <h3 style="margin:0;">Registered Client Accounts (<span id="saCount">0</span>)</h3>
+          <input id="saSearch" type="text" placeholder="Search username or business name..." style="max-width:260px;" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Business Name (Dashboard)</th>
+                <th>Plan &amp; Expiry</th>
+                <th>Status</th>
+                <th>Quick Actions</th>
+              </tr>
+            </thead>
+            <tbody id="saClientTable">
+              <tr><td colspan="5" class="empty">Loading client accounts...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = (location.protocol.startsWith("http") ? location.origin : "https://invoicepro.helpdesk-shivtrix-co-in.workers.dev") + "/api/auth";
+    const SA_TOKEN_KEY = "invoicepro_sa_token_v1";
+    let saToken = sessionStorage.getItem(SA_TOKEN_KEY) || "";
+    let allClients = [];
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    async function saApi(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, auth_token: saToken })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+
+    document.getElementById("cPlan").addEventListener("change", (e) => {
+      const v = e.target.value;
+      document.getElementById("cDays").value = v === "TRIAL" ? 7 : (v === "PAID" ? 365 : 36500);
+    });
+
+    async function loadClients() {
+      try {
+        const d = await saApi({ action: "super_list_clients" });
+        allClients = d.clients || [];
+        renderClients();
+      } catch (e) {
+        if (/session|unauthorized/i.test(e.message)) {
+          sessionStorage.removeItem(SA_TOKEN_KEY);
+          location.reload();
+        } else {
+          alert(e.message);
+        }
+      }
+    }
+
+    function renderClients() {
+      const q = document.getElementById("saSearch").value.trim().toLowerCase();
+      const filtered = allClients.filter((c) =>
+        !q || `${c.username} ${c.business_name} ${c.owner_name} ${c.phone}`.toLowerCase().includes(q)
+      );
+      document.getElementById("saCount").textContent = filtered.length;
+      const tb = document.getElementById("saClientTable");
+      if (!filtered.length) {
+        tb.innerHTML = `<tr><td colspan="5" class="empty">No client accounts found. Create one above!</td></tr>`;
+        return;
+      }
+      tb.innerHTML = filtered.map((c) => {
+        const expDate = c.plan_type === "PAID_LIFETIME"
+          ? "Lifetime"
+          : new Date(c.expires_epoch_ms).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+        const badge = c.is_expired
+          ? `<span class="pill-exp">EXPIRED (${c.plan_type})</span>`
+          : (c.plan_type === "TRIAL"
+              ? `<span class="pill-trial">7-DAY TRIAL &bull; ${c.days_left}d left</span>`
+              : `<span class="pill-paid">PAID &bull; ${c.days_left === 9999 ? "Lifetime" : c.days_left + "d left"}</span>`);
+        return `<tr>
+          <td><b>${esc(c.username)}</b><div class="subtle">${esc(c.owner_name || c.email || "")}</div></td>
+          <td><b>${esc(c.business_name)}</b><div class="subtle">${esc(c.phone || "")}</div></td>
+          <td>${badge}<div class="subtle">Expires: ${esc(expDate)}</div></td>
+          <td><span class="tag ${c.status === "ACTIVE" ? "paid" : "cancelled"}">${esc(c.status)}</span></td>
+          <td>
+            <button type="button" class="sm" onclick="upgradePaid('${esc(c.username)}','${esc(c.business_name)}')">Upgrade Paid (1 Yr)</button>
+            <button type="button" class="s sm" onclick="extendTrial('${esc(c.username)}','${esc(c.business_name)}')">+7d Trial</button>
+            <button type="button" class="s sm" onclick="prefillEdit('${esc(c.username)}')">Edit</button>
+            <button type="button" class="d sm" onclick="toggleClient('${esc(c.client_id)}','${c.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE"}')">${c.status === "ACTIVE" ? "Suspend" : "Activate"}</button>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    window.prefillEdit = (username) => {
+      const c = allClients.find((x) => x.username === username);
+      if (!c) return;
+      document.getElementById("cUser").value = c.username;
+      document.getElementById("cPass").value = "";
+      document.getElementById("cBiz").value = c.business_name;
+      document.getElementById("cOwner").value = c.owner_name || "";
+      document.getElementById("cEmail").value = c.email || "";
+      document.getElementById("cPhone").value = c.phone || "";
+      document.getElementById("cPlan").value = c.plan_type || "TRIAL";
+      document.getElementById("cDays").value = c.plan_type === "TRIAL" ? 7 : 365;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.upgradePaid = async (username, biz) => {
+      if (!confirm(`Activate 1-Year Paid Version for ${biz} (${username})?`)) return;
+      await saApi({ action: "super_upsert_client", username, business_name: biz, plan_type: "PAID", days: 365 });
+      loadClients();
+    };
+
+    window.extendTrial = async (username, biz) => {
+      await saApi({ action: "super_upsert_client", username, business_name: biz, plan_type: "TRIAL", days: 7 });
+      loadClients();
+    };
+
+    window.toggleClient = async (clientId, status) => {
+      await saApi({ action: "super_toggle_client", client_id: clientId, status });
+      loadClients();
+    };
+
+    document.getElementById("saLoginBtn").addEventListener("click", async () => {
+      const secret = document.getElementById("saSecretInput").value.trim();
+      const errEl = document.getElementById("saLoginErr");
+      errEl.style.display = "none";
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "super_login", super_secret: secret })
+        });
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error || "Login failed");
+        saToken = d.auth_token;
+        sessionStorage.setItem(SA_TOKEN_KEY, saToken);
+        document.getElementById("saLoginCard").style.display = "none";
+        document.getElementById("saDashView").style.display = "block";
+        document.getElementById("saLogoutBtn").style.display = "inline-block";
+        loadClients();
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.style.display = "block";
+      }
+    });
+
+    document.getElementById("saSaveClientBtn").addEventListener("click", async () => {
+      const msgEl = document.getElementById("saFormMsg");
+      msgEl.style.display = "block";
+      msgEl.textContent = "Saving client to Cloudflare D1...";
+      try {
+        const res = await saApi({
+          action: "super_upsert_client",
+          username: document.getElementById("cUser").value,
+          password: document.getElementById("cPass").value,
+          business_name: document.getElementById("cBiz").value,
+          owner_name: document.getElementById("cOwner").value,
+          email: document.getElementById("cEmail").value,
+          phone: document.getElementById("cPhone").value,
+          plan_type: document.getElementById("cPlan").value,
+          days: Number(document.getElementById("cDays").value) || 7
+        });
+        msgEl.textContent = res.message;
+        document.getElementById("cUser").value = "";
+        document.getElementById("cPass").value = "";
+        document.getElementById("cBiz").value = "";
+        document.getElementById("cOwner").value = "";
+        document.getElementById("cEmail").value = "";
+        document.getElementById("cPhone").value = "";
+        loadClients();
+      } catch (e) {
+        msgEl.textContent = "Error: " + e.message;
+      }
+    });
+
+    document.getElementById("saRefreshBtn").addEventListener("click", loadClients);
+    document.getElementById("saSearch").addEventListener("input", renderClients);
+    document.getElementById("saLogoutBtn").addEventListener("click", () => {
+      sessionStorage.removeItem(SA_TOKEN_KEY);
+      location.reload();
+    });
+
+    if (saToken) {
+      document.getElementById("saLoginCard").style.display = "none";
+      document.getElementById("saDashView").style.display = "block";
+      document.getElementById("saLogoutBtn").style.display = "inline-block";
+      loadClients();
+    }
+  </script>
+</body>
+</html>
